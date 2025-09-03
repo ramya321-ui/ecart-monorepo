@@ -1,0 +1,39 @@
+version: "3.9"
+
+services:
+  backend:
+    build: ./backend
+    container_name: ecart-backend
+    ports:
+      - "8080:8080"   # changed back to 8080:8080 since port is free now
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/ecart
+      SPRING_DATASOURCE_USERNAME: ecart_user
+      SPRING_DATASOURCE_PASSWORD: ecart_pass
+    depends_on:
+      - db
+
+  frontend:
+    build: ./frontend
+    container_name: ecart-frontend
+    ports:
+      - "3000:80"
+    environment:
+      VITE_API_BASE: http://backend:8080/api   # fixed format & use backend service name
+    depends_on:
+      - backend
+
+  db:
+    image: postgres:15
+    container_name: ecart-db
+    environment:
+      POSTGRES_USER: ecart_user
+      POSTGRES_PASSWORD: ecart_pass
+      POSTGRES_DB: ecart
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+
+volumes:
+  db_data:
